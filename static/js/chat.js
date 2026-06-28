@@ -466,6 +466,11 @@ import { wireArrowUpRecall, getLastUserMessageFromChatHistory } from './composer
         if (window._syncModelPickerAutohide) window._syncModelPickerAutohide();
         if (uiModule.autoResize) uiModule.autoResize(el('message'));
         _releaseSendFlag();
+        // Disabling the input at send-start (for visual feedback) blurred it;
+        // unlike the streaming path, the slash branch returns early without a
+        // refocus, so the cursor would be lost. Restore it. Desktop only —
+        // refocusing on mobile would summon the on-screen keyboard.
+        if (window.innerWidth > 768) { const _mi = el('message'); if (_mi) _mi.focus(); }
         return;
       }
     }
