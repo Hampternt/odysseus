@@ -6,20 +6,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Odysseus — a self-hosted AI workspace (chat, agents, deep research, documents,
 email, notes, calendar, local-model serving) built as a single FastAPI app.
-This checkout (`kverna`) is a **personal fork** of `pewdiepie-archdaemon/odysseus`.
+This checkout (`kverna`) began as a fork of `pewdiepie-archdaemon/odysseus` but
+is now a **standalone project** — its git history was rewritten to a fresh root
+commit and it no longer tracks or syncs with the original.
 
-## Fork workflow (this repo specifically)
+## Git workflow (this repo specifically)
 
-- Remotes: `origin` → `Hampternt/odysseus` (the fork), `upstream` → the original.
-- Do all customization on the **`kverna`** branch. Keep `dev` and `main` as
-  untouched mirrors of upstream and sync with
-  `git fetch upstream && git merge upstream/dev`.
-- Upstream's default branch is `dev` (where work lands); `main` is the curated
-  branch. Upstream moves fast.
-- **Avoid renaming files or broad rebranding** — every renamed/moved file
-  becomes a recurring merge conflict against upstream. The stack is namespaced
-  via `COMPOSE_PROJECT_NAME=kverna` in `.env` (containers run as `kverna-*`), not
-  by renaming compose files.
+- **Standalone, single branch.** Work happens on `kverna` (the default branch).
+  `origin` → `Hampternt/odysseus` is the only remote (the user's own repo). There
+  is **no `upstream` remote** and no `dev`/`main` mirror branches.
+- **Do NOT** re-add an `upstream` remote or attempt `git merge upstream/dev` —
+  this project is intentionally disconnected from the original and does not pull
+  its updates. (History was severed on 2026-06-28; a local `backup/pre-clean`
+  branch still holds the old fork history as a safety net.)
+- **Avoid needless file renames / broad rebranding** — keep diffs small and
+  single-purpose. The stack is namespaced via `COMPOSE_PROJECT_NAME=kverna` in
+  `.env` (containers run as `kverna-*`), not by renaming compose files.
 
 ## Running it
 
@@ -38,6 +40,9 @@ python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt       # requirements-optional.txt unlocks PDF/Office/STT/DDG extras
 python -m uvicorn app:app --host 127.0.0.1 --port 7000 --reload
 ```
+`./dev.sh` wraps this: it runs the app natively under `uvicorn --reload` (sub-second
+restarts; no Docker rebuild) while bringing up the support services in Docker.
+Env overrides: `DEV_HOST`, `DEV_PORT`, `VENV`, `DEV_NO_DOCKER=1` (skip Docker).
 
 Docker on this machine runs via **Docker Desktop** (context `desktop-linux`); the
 user is not in the `docker` group, so the system socket needs sudo. If `docker`
